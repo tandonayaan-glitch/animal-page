@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Animal Kingdom — A Living World</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap');
+
+  :root {
+    --jungle: #0a1a0f;
+    --forest: #1a3a22;
+    --canopy: #2d6a4f;
+    --leaf: #52b788;
+    --glow: #95d5b2;
+    --gold: #e9c46a;
+    --sky: #023e8a;
+    --cream: #fefae0;
+    --white: #ffffff;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--jungle);
+    color: var(--cream);
+    overflow-x: hidden;
+  }
+
+  /* ── PARTICLE CANVAS ── */
+  #particles {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 48px;
+    background: linear-gradient(to bottom, rgba(10,26,15,0.95), transparent);
+    backdrop-filter: blur(4px);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6em;
+    letter-spacing: 3px;
+    color: var(--leaf);
+    text-shadow: 0 0 20px rgba(82,183,136,0.6);
+  }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a {
+    color: rgba(254,250,224,0.7);
+    text-decoration: none;
+    font-size: 0.8em;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--leaf); }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background-image: url('https://images.unsplash.com/photo-1474511320723-9a56873867b5?w=1800&q=90');
+    background-size: cover;
+    background-position: center;
+    transform: scale(1.1);
+    transition: transform 0.1s linear;
+    filter: brightness(0.35);
+  }
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 30%, var(--jungle) 100%);
+  }
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 0 24px;
+  }
+  .hero-eyebrow {
+    font-size: 0.75em;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: var(--leaf);
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.3s forwards;
+  }
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4em, 12vw, 10em);
+    line-height: 0.9;
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, var(--white) 0%, var(--glow) 50%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.6s forwards;
+    text-shadow: none;
+    filter: drop-shadow(0 0 40px rgba(82,183,136,0.4));
+  }
+  .hero-sub {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(1em, 2.5vw, 1.5em);
+    color: rgba(254,250,224,0.75);
+    margin-top: 20px;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.9s forwards;
+  }
+  .hero-cta {
+    margin-top: 48px;
+    opacity: 0;
+    animation: fadeUp 1s ease 1.2s forwards;
+  }
+  .btn-explore {
+    display: inline-block;
+    padding: 16px 48px;
+    background: transparent;
+    border: 1.5px solid var(--leaf);
+    color: var(--leaf);
+    text-decoration: none;
+    font-size: 0.8em;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    border-radius: 2px;
+    transition: all 0.4s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-explore::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--leaf);
+    transform: translateX(-101%);
+    transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+  .btn-explore:hover::before { transform: translateX(0); }
+  .btn-explore:hover { color: var(--jungle); }
+  .btn-explore span { position: relative; z-index: 1; }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    animation: fadeIn 1s ease 2s forwards;
+  }
+  .scroll-hint span {
+    font-size: 0.65em;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+  }
+  .scroll-line {
+    width: 1px;
+    height: 60px;
+    background: linear-gradient(to bottom, rgba(82,183,136,0.8), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  /* ── INTRO BAND ── */
+  .intro {
+    position: relative;
+    z-index: 2;
+    padding: 100px 48px;
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .intro-stat {
+    text-align: center;
+  }
+  .stat-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 7em;
+    line-height: 1;
+    color: var(--leaf);
+    text-shadow: 0 0 60px rgba(82,183,136,0.4);
+  }
+  .stat-label {
+    font-size: 0.85em;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(254,250,224,0.5);
+    margin-top: 8px;
+  }
+  .intro-text h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2em;
+    line-height: 1.25;
+    color: var(--cream);
+    margin-bottom: 24px;
+  }
+  .intro-text p {
+    font-size: 1.05em;
+    line-height: 1.8;
+    color: rgba(254,250,224,0.7);
+  }
+  .divider-line {
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(to right, var(--leaf), transparent);
+    margin: 20px 0;
+  }
+
+  /* ── SECTION LABEL ── */
+  .section-label {
+    text-align: center;
+    padding: 80px 24px 48px;
+  }
+  .section-label .eyebrow {
+    font-size: 0.7em;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--leaf);
+    margin-bottom: 12px;
+  }
+  .section-label h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5em, 6vw, 4.5em);
+    letter-spacing: 3px;
+    background: linear-gradient(to right, var(--cream), var(--glow));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ── 3D CARDS GRID ── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 28px;
+    padding: 0 48px 80px;
+    max-width: 1300px;
+    margin: 0 auto;
+    perspective: 1200px;
+  }
+  .animal-card {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.23,1,0.32,1), box-shadow 0.6s;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    background: var(--forest);
+    opacity: 0;
+    transform: translateY(60px) rotateX(8deg);
+  }
+  .animal-card.visible {
+    opacity: 1;
+    transform: translateY(0) rotateX(0deg);
+  }
+  .animal-card:hover {
+    box-shadow: 0 30px 80px rgba(82,183,136,0.25), 0 0 0 1px rgba(82,183,136,0.2);
+  }
+  .card-img-wrap {
+    position: relative;
+    height: 220px;
+    overflow: hidden;
+  }
+  .card-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s cubic-bezier(0.23,1,0.32,1);
+    filter: brightness(0.85);
+  }
+  .animal-card:hover .card-img-wrap img {
+    transform: scale(1.1);
+    filter: brightness(1);
+  }
+  .card-img-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, var(--forest) 0%, transparent 60%);
+  }
+  .card-emoji {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    font-size: 2em;
+    filter: drop-shadow(0 2px 8px rgba(0,0,0,0.5));
+  }
+  .card-body {
+    padding: 24px;
+    position: relative;
+  }
+  .card-tag {
+    font-size: 0.65em;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--leaf);
+    margin-bottom: 8px;
+  }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4em;
+    color: var(--cream);
+    margin-bottom: 12px;
+  }
+  .card-text {
+    font-size: 0.88em;
+    line-height: 1.7;
+    color: rgba(254,250,224,0.6);
+  }
+  .card-stat {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(82,183,136,0.2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .card-stat-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8em;
+    color: var(--leaf);
+  }
+  .card-stat-lbl {
+    font-size: 0.7em;
+    color: rgba(254,250,224,0.4);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .card-glow {
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    opacity: 0;
+    transition: opacity 0.4s;
+    pointer-events: none;
+    background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(82,183,136,0.12) 0%, transparent 60%);
+  }
+  .animal-card:hover .card-glow { opacity: 1; }
+
+  /* ── CINEMATIC STRIP ── */
+  .cinematic {
+    position: relative;
+    height: 80vh;
+    overflow: hidden;
+    margin: 40px 0;
+    display: flex;
+    align-items: center;
+  }
+  .cin-bg {
+    position: absolute;
+    inset: 0;
+    background-image: url('https://images.unsplash.com/photo-1564760055775-d63b17a55c44?w=1800&q=90');
+    background-size: cover;
+    background-position: center 30%;
+    filter: brightness(0.3) saturate(0.8);
+    transform: scale(1.05);
+    transition: transform 0.1s linear;
+  }
+  .cin-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, var(--jungle) 0%, transparent 40%, transparent 60%, var(--jungle) 100%);
+  }
+  .cin-content {
+    position: relative;
+    z-index: 2;
+    padding: 0 80px;
+    max-width: 600px;
+  }
+  .cin-quote {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6em, 3vw, 2.4em);
+    font-style: italic;
+    line-height: 1.4;
+    color: var(--cream);
+    margin-bottom: 24px;
+  }
+  .cin-quote::before { content: '\201C'; color: var(--leaf); }
+  .cin-quote::after { content: '\201D'; color: var(--leaf); }
+  .cin-author {
+    font-size: 0.8em;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--leaf);
+  }
+
+  /* ── FACTS SECTION ── */
+  .facts-section {
+    padding: 80px 48px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .facts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+    margin-top: 48px;
+  }
+  .fact-item {
+    background: linear-gradient(135deg, rgba(45,106,79,0.15) 0%, rgba(10,26,15,0.5) 100%);
+    border: 1px solid rgba(82,183,136,0.15);
+    border-radius: 12px;
+    padding: 28px 24px;
+    transition: all 0.4s;
+    opacity: 0;
+    transform: translateY(30px);
+    position: relative;
+    overflow: hidden;
+  }
+  .fact-item::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(to right, var(--leaf), transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s;
+  }
+  .fact-item:hover::before { transform: scaleX(1); }
+  .fact-item:hover {
+    border-color: rgba(82,183,136,0.4);
+    transform: translateY(-6px) !important;
+    background: linear-gradient(135deg, rgba(45,106,79,0.25) 0%, rgba(10,26,15,0.6) 100%);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3), 0 0 0 1px rgba(82,183,136,0.2);
+  }
+  .fact-item.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .fact-icon { font-size: 2.2em; margin-bottom: 16px; }
+  .fact-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.4em;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .fact-desc {
+    font-size: 0.82em;
+    color: rgba(254,250,224,0.55);
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+
+  /* ── CONSERVATION BANNER ── */
+  .conservation {
+    position: relative;
+    padding: 100px 48px;
+    overflow: hidden;
+  }
+  .conservation::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(45,106,79,0.2), rgba(2,62,138,0.2));
+    border-top: 1px solid rgba(82,183,136,0.15);
+    border-bottom: 1px solid rgba(82,183,136,0.15);
+  }
+  .con-inner {
+    max-width: 800px;
+    margin: 0 auto;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+  .con-inner h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5em, 5vw, 4em);
+    letter-spacing: 3px;
+    color: var(--cream);
+    margin-bottom: 24px;
+  }
+  .con-inner p {
+    font-size: 1.1em;
+    line-height: 1.8;
+    color: rgba(254,250,224,0.7);
+  }
+  .threat-bars {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 48px;
+    text-align: left;
+  }
+  .threat-bar { }
+  .threat-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78em;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgba(254,250,224,0.6);
+    margin-bottom: 8px;
+  }
+  .bar-track {
+    height: 4px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    width: 0;
+    transition: width 1.5s cubic-bezier(0.23,1,0.32,1);
+  }
+  .bar-fill.b1 { background: linear-gradient(to right, var(--leaf), var(--glow)); }
+  .bar-fill.b2 { background: linear-gradient(to right, var(--gold), #f4a261); }
+  .bar-fill.b3 { background: linear-gradient(to right, #e63946, #ff6b6b); }
+  .bar-fill.b4 { background: linear-gradient(to right, var(--sky), #4895ef); }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 60px 48px;
+    border-top: 1px solid rgba(82,183,136,0.12);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2em;
+    letter-spacing: 4px;
+    color: var(--leaf);
+    opacity: 0.6;
+  }
+  .footer-note {
+    font-size: 0.75em;
+    color: rgba(254,250,224,0.3);
+    letter-spacing: 1px;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(0.7); }
+    50% { opacity: 1; transform: scaleY(1); }
+  }
+
+  /* card entrance transitions */
+  .animal-card { transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.23,1,0.32,1), box-shadow 0.6s; }
+  .animal-card:nth-child(2) { transition-delay: 0.1s; }
+  .animal-card:nth-child(3) { transition-delay: 0.2s; }
+  .animal-card:nth-child(4) { transition-delay: 0.3s; }
+  .animal-card:nth-child(5) { transition-delay: 0.4s; }
+  .animal-card:nth-child(6) { transition-delay: 0.5s; }
+  .fact-item:nth-child(2) { transition-delay: 0.08s; }
+  .fact-item:nth-child(3) { transition-delay: 0.16s; }
+  .fact-item:nth-child(4) { transition-delay: 0.24s; }
+  .fact-item:nth-child(5) { transition-delay: 0.32s; }
+
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .intro { grid-template-columns: 1fr; gap: 40px; padding: 60px 24px; }
+    .cards-grid { padding: 0 24px 60px; }
+    .cin-content { padding: 0 32px; }
+    .threat-bars { grid-template-columns: 1fr; }
+    footer { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Particle canvas -->
+<canvas id="particles"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Animal Kingdom</div>
+  <ul class="nav-links">
+    <li><a href="#groups">Groups</a></li>
+    <li><a href="#records">Records</a></li>
+    <li><a href="#conservation">Conservation</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">8 Million Species · One Planet</p>
+    <h1 class="hero-title">Animal<br>Kingdom</h1>
+    <p class="hero-sub">A living world of extraordinary diversity</p>
+    <div class="hero-cta">
+      <a href="#groups" class="btn-explore"><span>Explore the Kingdom</span></a>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- INTRO -->
+<section class="intro">
+  <div class="intro-stat">
+    <div class="stat-number" id="counter">0</div>
+    <div class="stat-label">Known Species</div>
+  </div>
+  <div class="intro-text">
+    <p class="eyebrow" style="font-size:0.7em;letter-spacing:4px;text-transform:uppercase;color:var(--leaf);margin-bottom:16px;">What Is an Animal?</p>
+    <h2>Life that moves, hunts, and breathes together</h2>
+    <div class="divider-line"></div>
+    <p>Animals are multicellular organisms that cannot produce their own food. They must consume other organisms to survive — driving the complex food webs that sustain every ecosystem on Earth. From the ancient ocean to the frozen tundra, they have colonised every environment our planet offers.</p>
+  </div>
+</section>
+
+<!-- CARDS -->
+<div id="groups">
+  <div class="section-label">
+    <p class="eyebrow">Taxonomy</p>
+    <h2>The Major Groups</h2>
+  </div>
+
+  <div class="cards-grid">
+
+    <div class="animal-card" data-tilt>
+      <div class="card-glow"></div>
+      <div class="card-img-wrap">
+        <img src="https://images.unsplash.com/photo-1564760055775-d63b17a55c44?w=700&q=85" alt="Elephant"/>
+        <div class="card-img-overlay"></div>
+        <div class="card-emoji">🐘</div>
+      </div>
+      <div class="card-body">
+        <div class="card-tag">Vertebrata</div>
+        <div class="card-title">Mammals</div>
+        <p class="card-text">Warm-blooded, nurse young with milk. From the 200-ton blue whale to the 2-gram bumblebee bat — the most adaptable vertebrates on Earth.</p>
+        <div class="card-stat">
+          <div><div class="card-stat-val">6,500</div><div class="card-stat-lbl">Species</div></div>
+          <div style="text-align:right"><div class="card-stat-val">98.7%</div><div class="card-stat-lbl">DNA shared with humans</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="animal-card" data-tilt>
+      <div class="card-glow"></div>
+      <div class="card-img-wrap">
+        <img src="https://images.unsplash.com/photo-1444464666168-49d633b86797?w=700&q=85" alt="Bird"/>
+        <div class="card-img-overlay"></div>
+        <div class="card-emoji">🦅</div>
+      </div>
+      <div class="card-body">
+        <div class="card-tag">Vertebrata</div>
+        <div class="card-title">Birds</div>
+        <p class="card-text">The only living descendants of dinosaurs. Hollow bones, feathers, and extraordinary navigation abilities honed over 150 million years of evolution.</p>
+        <div class="card-stat">
+          <div><div class="card-stat-val">10,000</div><div class="card-stat-lbl">Species</div></div>
+          <div style="text-align:right"><div class="card-stat-val">320</div><div class="card-stat-lbl">km/h top speed</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="animal-card" data-tilt>
+      <div class="card-glow"></div>
+      <div class="card-img-wrap">
+        <img src="https://images.unsplash.com/photo-1596550880020-7b2e69cba0d3?w=700&q=85" alt="Frog"/>
+        <div class="card-img-overlay"></div>
+        <div class="card-emoji">🐸</div>
+      </div>
+      <div class="card-body">
+        <div class="card-tag">Vertebrata</div>
+        <div class="card-title">Amphibians</div>
+        <p class="card-text">Masters of two worlds. Amphibians were the first vertebrates to walk on land, bridging aquatic and terrestrial life 375 million years ago.</p>
+        <div class="card-stat">
+          <div><div class="card-stat-val">8,000</div><div class="card-stat-lbl">Species</div></div>
+          <div style="text-align:right"><div class="card-stat-val">375M</div><div class="card-stat-lbl">Years old lineage</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="animal-card" data-tilt>
+      <div class="card-glow"></div>
+      <div class="card-img-wrap">
+        <img src="https://images.unsplash.com/photo-1535591273668-578e31182c4f?w=700&q=85" alt="Fish"/>
+        <div class="card-img-overlay"></div>
+        <div class="card-emoji">🐟</div>
+      </div>
+      <div class="card-body">
+        <div class="card-tag">Vertebrata</div>
+        <div class="card-title">Fish</div>
+        <p class="card-text">The largest group of vertebrates. Fish have conquered every aquatic environment — from pitch-black deep-sea trenches to frozen Arctic lakes.</p>
+        <div class="card-stat">
+          <div><div class="card-stat-val">34,000</div><div class="card-stat-lbl">Species</div></div>
+          <div style="text-align:right"><div class="card-stat-val">500M</div><div class="card-stat-lbl">Years of evolution</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="animal-card" data-tilt>
+      <div class="card-glow"></div>
+      <div class="card-img-wrap">
+        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=700&q=85" alt="Butterfly"/>
+        <div class="card-img-overlay"></div>
+        <div class="card-emoji">🦋</div>
+      </div>
+      <div class="card-body">
+        <div class="card-tag">Invertebrata</div>
+        <div class="card-title">Insects</div>
+        <p class="card-text">The dominant group by species count. Insects underpin almost every terrestrial ecosystem as pollinators, decomposers, and the base of food chains.</p>
+        <div class="card-stat">
+          <div><div class="card-stat-val">1M+</div><div class="card-stat-lbl">Known species</div></div>
+          <div style="text-align:right"><div class="card-stat-val">97%</div><div class="card-stat-lbl">Of all animals</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="animal-card" data-tilt>
+      <div class="card-glow"></div>
+      <div class="card-img-wrap">
+        <img src="https://images.unsplash.com/photo-1437622368342-7a3d73a34c8f?w=700&q=85" alt="Sea turtle"/>
+        <div class="card-img-overlay"></div>
+        <div class="card-emoji">🐢</div>
+      </div>
+      <div class="card-body">
+        <div class="card-tag">Vertebrata</div>
+        <div class="card-title">Reptiles</div>
+        <p class="card-text">Cold-blooded survivors. Reptiles outlasted the dinosaurs, adapting to extreme environments across 250 million years of Earth's turbulent history.</p>
+        <div class="card-stat">
+          <div><div class="card-stat-val">10,000</div><div class="card-stat-lbl">Species</div></div>
+          <div style="text-align:right"><div class="card-stat-val">250M</div><div class="card-stat-lbl">Years old lineage</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- CINEMATIC STRIP -->
+<section class="cinematic" id="cin">
+  <div class="cin-bg" id="cinBg"></div>
+  <div class="cin-overlay"></div>
+  <div class="cin-content">
+    <p class="cin-quote">In every walk with nature, one receives far more than he seeks</p>
+    <p class="cin-author">— John Muir</p>
+  </div>
+</section>
+
+<!-- RECORDS -->
+<div id="records">
+  <div class="section-label">
+    <p class="eyebrow">Extremes</p>
+    <h2>World Records</h2>
+  </div>
+
+  <div class="facts-section" style="padding-top:0">
+    <div class="facts-grid">
+      <div class="fact-item">
+        <div class="fact-icon">🐋</div>
+        <div class="fact-value">30m</div>
+        <div class="fact-desc">Blue whale — the largest animal ever to exist, weighing up to 200 tons</div>
+      </div>
+      <div class="fact-item">
+        <div class="fact-icon">⚡</div>
+        <div class="fact-value">320<span style="font-size:0.5em">km/h</span></div>
+        <div class="fact-desc">Peregrine falcon — fastest animal on Earth in a hunting dive</div>
+      </div>
+      <div class="fact-item">
+        <div class="fact-icon">⏳</div>
+        <div class="fact-value">500<span style="font-size:0.5em">yrs</span></div>
+        <div class="fact-desc">Ocean quahog clam — longest confirmed animal lifespan on record</div>
+      </div>
+      <div class="fact-item">
+        <div class="fact-icon">🌍</div>
+        <div class="fact-value">90K<span style="font-size:0.5em">km</span></div>
+        <div class="fact-desc">Arctic tern — longest annual migration of any animal on Earth</div>
+      </div>
+      <div class="fact-item">
+        <div class="fact-icon">🧠</div>
+        <div class="fact-value">98.7<span style="font-size:0.5em">%</span></div>
+        <div class="fact-desc">DNA shared between chimpanzees and humans — our closest living relatives</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONSERVATION -->
+<section class="conservation" id="conservation">
+  <div class="con-inner">
+    <div class="section-label" style="padding:0 0 32px">
+      <p class="eyebrow">Crisis</p>
+      <h2>Why It Matters</h2>
+    </div>
+    <p>Animal populations worldwide are under serious threat. Habitat destruction, climate change, poaching, and pollution have driven thousands of species to extinction and pushed many more to the brink. The threats are measurable — and so is the urgency to act.</p>
+    <div class="threat-bars" id="threatBars">
+      <div class="threat-bar">
+        <div class="threat-label"><span>Habitat Loss</span><span>72%</span></div>
+        <div class="bar-track"><div class="bar-fill b1" data-w="72"></div></div>
+      </div>
+      <div class="threat-bar">
+        <div class="threat-label"><span>Climate Change</span><span>54%</span></div>
+        <div class="bar-track"><div class="bar-fill b2" data-w="54"></div></div>
+      </div>
+      <div class="threat-bar">
+        <div class="threat-label"><span>Poaching</span><span>38%</span></div>
+        <div class="bar-track"><div class="bar-fill b3" data-w="38"></div></div>
+      </div>
+      <div class="threat-bar">
+        <div class="threat-label"><span>Pollution</span><span>29%</span></div>
+        <div class="bar-track"><div class="bar-fill b4" data-w="29"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Animal Kingdom</div>
+  <div class="footer-note">Images via Unsplash · Free to use</div>
+</footer>
+
+<script>
+// ── PARTICLES ──
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * W;
+    this.y = Math.random() * H;
+    this.r = Math.random() * 1.5 + 0.3;
+    this.vx = (Math.random() - 0.5) * 0.3;
+    this.vy = (Math.random() - 0.5) * 0.3;
+    this.alpha = Math.random() * 0.4 + 0.05;
+    this.color = Math.random() > 0.5 ? '82,183,136' : '233,196,106';
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy;
+    if (this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset();
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${this.color},${this.alpha})`;
+    ctx.fill();
+  }
+}
+
+for (let i = 0; i < 120; i++) particles.push(new Particle());
+
+function animParticles() {
+  ctx.clearRect(0, 0, W, H);
+  particles.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(animParticles);
+}
+animParticles();
+
+// ── PARALLAX ──
+const heroBg = document.getElementById('heroBg');
+const cinBg = document.getElementById('cinBg');
+
+window.addEventListener('scroll', () => {
+  const sy = window.scrollY;
+  heroBg.style.transform = `scale(1.1) translateY(${sy * 0.3}px)`;
+
+  const cin = document.getElementById('cin');
+  const cinTop = cin.getBoundingClientRect().top;
+  cinBg.style.transform = `scale(1.05) translateY(${-cinTop * 0.15}px)`;
+});
+
+// ── COUNTER ──
+function animCounter(el, target, duration) {
+  let start = null;
+  function step(ts) {
+    if (!start) start = ts;
+    const p = Math.min((ts - start) / duration, 1);
+    const ease = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(ease * target).toLocaleString();
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+// ── INTERSECTION OBSERVER ──
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target;
+
+    if (el.classList.contains('animal-card')) { el.classList.add('visible'); }
+    if (el.classList.contains('fact-item')) { el.classList.add('visible'); }
+
+    if (el.id === 'counter') {
+      animCounter(el, 8000000, 2000);
+    }
+
+    if (el.id === 'threatBars') {
+      el.querySelectorAll('.bar-fill').forEach(b => {
+        b.style.width = b.dataset.w + '%';
+      });
+    }
+
+    io.unobserve(el);
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.animal-card, .fact-item').forEach(el => io.observe(el));
+io.observe(document.getElementById('counter'));
+io.observe(document.getElementById('threatBars'));
+
+// ── 3D CARD TILT ──
+document.querySelectorAll('[data-tilt]').forEach(card => {
+  const glow = card.querySelector('.card-glow');
+
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    const cx = rect.width / 2;
+    const cy = rect.height / 2;
+    const dx = e.clientX - rect.left - cx;
+    const dy = e.clientY - rect.top - cy;
+    const rotX = (-dy / cy) * 10;
+    const rotY = (dx / cx) * 10;
+
+    card.style.transform = `perspective(800px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale3d(1.03,1.03,1.03)`;
+    if (glow) {
+      glow.style.setProperty('--mx', ((e.clientX - rect.left) / rect.width * 100) + '%');
+      glow.style.setProperty('--my', ((e.clientY - rect.top) / rect.height * 100) + '%');
+    }
+  });
+
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = '';
+  });
+});
+</script>
+</body>
+</html>
